@@ -735,6 +735,23 @@ kbd {
   flex-shrink: 0;
 }
 
+.batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.batch-seq-toggle {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .batch-thumbs {
   display: flex;
   align-items: center;
