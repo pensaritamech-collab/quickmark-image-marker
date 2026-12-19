@@ -74,6 +74,7 @@
     lineStyle: 'solid', // solid | dashed | dotted
     endStyle: 'arrow', // arrow | tick | dot
     autoSnap: false,
+    continueSequence: true,
     sequenceFormat: 'alphaQ',
     selectedMarkId: null,
     cropRect: null, // { x, y, w, h } in image coordinates
@@ -88,9 +89,16 @@
 
     formatSequenceLabel,
 
+    getNextSeqIndex(doc = this.activeDoc) {
+      if (!doc) return 0;
+      if (this.continueSequence) {
+        return this.docs.reduce((max, d) => Math.max(max, d.nextSeqIndex || 0), 0);
+      }
+      return doc.nextSeqIndex || 0;
+    },
+
     getNextLabel() {
-      const doc = this.activeDoc;
-      const idx = doc ? doc.nextSeqIndex : 0;
+      const idx = this.getNextSeqIndex(this.activeDoc);
       return formatSequenceLabel(idx, this.sequenceFormat);
     },
 
