@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickMark — Fast Dimension Image Marker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header / Action Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 20L20 4M4 20v-5M4 20h5M20 4v5M20 4h-5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-name">QuickMark</span>
+          <span class="brand-tag">Dimension Requests</span>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <button id="btnOpenFiles" class="btn btn-secondary" title="Open one or more images (Ctrl+O)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Open</span>
+        </button>
+        <button id="btnPaste" class="btn btn-secondary" title="Paste image from clipboard (Ctrl+V)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Paste</span>
+        </button>
+        <button id="btnOpenRecent" class="btn btn-secondary" title="Open from last 20 locally saved images">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span>Open Recent</span>
+        </button>
+        <input id="fileInput" type="file" accept="image/*" multiple hidden />
+      </div>
+
+      <div class="topbar-center">
+        <button id="btnUndo" class="btn btn-icon" title="Undo (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="btnRedo" class="btn btn-icon" title="Redo (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+        </button>
+
+        <div class="divider-v"></div>
+
+        <div class="zoom-group">
+          <button id="btnZoomOut" class="btn btn-icon" title="Zoom Out (-)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+          <button id="btnZoomFit" class="btn btn-ghost zoom-readout" title="Fit to screen (0)">100%</button>
+          <button id="btnZoomIn" class="btn btn-icon" title="Zoom In (+)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="next-label-pill" title="Next auto-generated label">
+          <span class="pill-caption">Next:</span>
+          <span id="nextLabelBadge" class="pill-value">A?</span>
+        </div>
+
+        <div id="docDimsPill" class="dims-pill hidden" title="Image dimensions (width × height)">
+          <span class="pill-caption">Size:</span>
+          <span id="docDimsValue" class="dims-value">0×0</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btnShortcuts" class="btn btn-icon" title="Keyboard Shortcuts (?)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+        <button id="btnCopyImage" class="btn btn-accent-soft" title="Copy marked image to clipboard (Ctrl+Shift+C)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Copy Image</span>
+        </button>
+        <div class="export-split">
+          <button id="btnDownload" class="btn btn-primary" title="Download marked PNG (Ctrl+S)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export PNG</span>
+          </button>
+          <button id="btnDownloadJpg" class="btn btn-primary btn-export-alt" title="Download compressed JPG (great for WhatsApp/Email)" disabled>JPG</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Tool Rail -->
+      <aside class="tool-rail" aria-label="Drawing and editing tools">
+        <div class="tool-section">
+          <span class="tool-section-label">Mark</span>
+          <button class="tool-btn active" data-tool="dimension" title="Dimension Line — Draw & auto-label A?, B?... (D)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20L20 4"/><path d="M4 20v-5M4 20h5M20 4v5M20 4h-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Line</span>
+          </button>
+          <button class="tool-btn" data-tool="curved" title="Curved Dimension — Draw & bend for curved sofas/arches (U)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17c4-9 12-9 16 0" stroke-linecap="round"/><path d="M4 17l1-4M4 17l4-1M20 17l-1-4M20 17l-4-1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Curved</span>
+          </button>
+          <button class="tool-btn" data-tool="spline" title="Multi-Point Spline — Click points along large/S-curves, double-click or Enter to finish (S)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16c3-8 6-8 9 0s6 8 9 0" stroke-linecap="round"/><circle cx="3" cy="16" r="1.5" fill="currentColor"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/><circle cx="21" cy="16" r="1.5" fill="currentColor"/></svg>
+            <span>Spline</span>
+          </button>
+          <button class="tool-btn" data-tool="reference" title="Reference Line — Dashed guide/datum line without consuming A?, B? (L)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"><line x1="4" y1="20" x2="20" y2="4" stroke-linecap="round"/></svg>
+            <span>Ref Line</span>
+          </button>
+          <button class="tool-btn" data-tool="arrow" title="Pointer Arrow — Point & auto-label (A)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/></svg>
+            <span>Arrow</span>
+          </button>
+          <button class="tool-btn" data-tool="rect" title="Highlight Box (R)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1.5"/></svg>
+            <span>Box</span>
+          </button>
+          <button class="tool-btn" data-tool="text" title="Text Box — Drag to draw a resizable text box (T)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2" stroke-dasharray="3 2"/><path d="M8 9h8M12 9v7" stroke-linecap="round"/></svg>
+            <span>Text Box</span>
+          </button>
+          <button class="tool-btn" data-tool="select" title="Select / Move / Resize Marks (V)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l7 16 2.5-6.5L20 11 4 4z"/></svg>
+            <span>Edit</span>
+          </button>
+        </div>
+
+        <div class="divider-h"></div>
+
+        <div class="tool-section">
+          <span class="tool-section-label">Photo</span>
+          <button class="tool-btn" data-tool="crop" title="Crop Image (C)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"/><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"/></svg>
+            <span>Crop</span>
+          </button>
+          <button id="btnRotateLeft" class="tool-btn" title="Rotate 90° Left ([)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Rot -90°</span>
+          </button>
+          <button id="btnRotateRight" class="tool-btn" title="Rotate 90° Right (])">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Rot +90°</span>
+          </button>
+          <button id="btnFlipH" class="tool-btn" title="Flip Horizontal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            <span>Flip H</span>
+          </button>
+          <button class="tool-btn" data-tool="pan" title="Pan Canvas (Space + Drag or H)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            <span>Pan</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Viewport -->
+      <main class="viewport-area">
+        <!-- Contextual Crop Bar -->
+        <div id="cropBar" class="context-bar hidden">
+          <span class="context-title">Crop Mode</span>
+          <div class="ratio-group">
+            <button class="chip active" data-ratio="free">Free</button>
+            <button class="chip" data-ratio="1">1:1</button>
+            <button class="chip" data-ratio="1.3333">4:3</button>
+            <button class="chip" data-ratio="1.7778">16:9</button>
+          </div>
+          <div class="context-actions">
+            <button id="btnApplyCrop" class="btn btn-primary btn-sm">Apply Crop (Enter)</button>
+            <button id="btnCancelCrop" class="btn btn-secondary btn-sm">Cancel (Esc)</button>
+          </div>
+        </div>
+
+        <!-- Contextual Spline Plotting Bar -->
+        <div id="splineBar" class="context-bar hidden" style="top:auto; bottom:14px;">
+          <span class="context-title">Spline</span>
+          <span id="splineHintText" style="font-size:11.5px; color:var(--text-muted);">Click points • Double-click or Enter to finish</span>
+          <div class="context-actions">
+            <button id="btnFinishSpline" class="btn btn-primary btn-sm">Finish (Enter)</button>
+            <button id="btnCancelSpline" class="btn btn-secondary btn-sm">Cancel (Esc)</button>
+          </div>
+        </div>
+
+        <!-- Quick Style Floating Strip -->
+        <div id="styleStrip" class="floating-strip hidden">
+          <div class="color-swatches" role="group" aria-label="Marking color">
+            <button class="swatch active" data-color="#facc15" style="background:#facc15" title="Safety Yellow"></button>
+            <button class="swatch" data-color="#ef4444" style="background:#ef4444" title="Bright Red"></button>
+            <button class="swatch" data-color="#22d3ee" style="background:#22d3ee" title="Cyan"></button>
+            <button class="swatch" data-color="#4ade80" style="background:#4ade80" title="Neon Green"></button>
+            <button class="swatch" data-color="#fb923c" style="background:#fb923c" title="Orange"></button>
+            <button class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+          </div>
+          <div class="divider-v"></div>
+          <div class="strip-group" title="Label badge size">
+            <span class="strip-label">Label</span>
+            <div class="segmented">
+              <button class="seg-btn" data-labelsize="xs">XS</button>
+              <button class="seg-btn" data-labelsize="sm">S</button>
+              <button class="seg-btn active" data-labelsize="md">M</button>
+              <button class="seg-btn" data-labelsize="lg">L</button>
+            </div>
+          </div>
+          <div class="strip-group" title="Line thickness">
+            <span class="strip-label">Line</span>
+            <div class="segmented">
+              <button class="seg-btn" data-thickness="xs">XS</button>
+              <button class="seg-btn" data-thickness="sm">S</button>
+              <button class="seg-btn active" data-thickness="md">M</button>
+              <button class="seg-btn" data-thickness="lg">L</button>
+            </div>
+          </div>
+          <div class="strip-group" title="Line pattern (solid, dashed, dotted)">
+            <span class="strip-label">Type</span>
+            <div class="segmented">
+              <button class="seg-btn active" data-linestyle="solid" title="Solid Line">—</button>
+              <button class="seg-btn" data-linestyle="dashed" title="Dashed Reference Line">--</button>
+              <button class="seg-btn" data-linestyle="dotted" title="Dotted Line">···</button>
+            </div>
+          </div>
+          <div class="segmented" title="Dimension endpoint style">
+            <button class="seg-btn active" data-endstyle="arrow" title="Double Arrow">↔</button>
+            <button class="seg-btn" data-endstyle="tick" title="Architectural T-Ticks">⊢⊣</button>
+            <button class="seg-btn" data-endstyle="dot" title="Endpoint Dots">•—•</button>
+          </div>
+          <label class="toggle-inline" title="Automatically snap lines near 0° / 90° (or hold Shift)">
+            <input type="checkbox" id="chkAutoSnap" />
+            <span>Snap 90°</span>
+          </label>
+        </div>
+
+        <!-- Canvas Container -->
+        <div id="canvasViewport" class="canvas-viewport">
+          <canvas id="mainCanvas"></canvas>
+          <textarea id="textBoxOverlay" class="textbox-overlay hidden" placeholder="Type text... (Ctrl+Enter to finish)" spellcheck="false"></textarea>
+
+          <!-- Empty State / Dropzone -->
+          <div id="emptyState" class="empty-state">
+            <div class="empty-card">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="M21 15l-5-5L5 21"/>
+                </svg>
+              </div>
+              <h2>Drop photos here or press <kbd>Ctrl+V</kbd></h2>
+              <p>Draw any line and release to auto-label <strong>A?</strong>, <strong>B?</strong>, <strong>C?</strong> in seconds.</p>
+              <div class="empty-actions">
+                <button id="btnEmptyOpen" class="btn btn-primary">Choose Images</button>
+                <button id="btnLoadDemo" class="btn btn-secondary">Try Sample Site Photo</button>
+              </div>
+              <div class="empty-tips">
+                <span><strong>Hold Shift</strong> for straight H/V lines</span>
+                <span>•</span>
+                <span><strong>Wheel</strong> to zoom</span>
+                <span>•</span>
+                <span><strong>Space + Drag</strong> to pan</span>
+              </div>
+              <div class="empty-credit">Developed By : <strong>Milan Pansuriya</strong></div>
+            </div>
+          </div>
+
+          <!-- Drop Overlay when dragging over an existing image -->
+          <div id="dropOverlay" class="drop-overlay hidden">
+            <div class="drop-overlay-box">Drop image(s) to load</div>
+          </div>
+        </div>
+
+        <!-- Multi-Image Batch Filmstrip (shown when >1 images loaded) -->
+        <div id="batchBar" class="batch-bar hidden">
+          <div id="batchThumbList" class="batch-thumbs"></div>
+          <button id="btnExportAll" class="btn btn-secondary btn-sm" title="Download all marked images">Export All</button>
+        </div>
+      </main>
+
+      <!-- Right Inspector Panel -->
+      <aside class="inspector">
+        <!-- Markings List -->
+        <section class="panel-section panel-grow">
+          <div class="panel-header">
+            <h3>Dimensions Requested</h3>
+            <div class="panel-header-actions">
+              <select id="sequenceFormat" class="select-compact" title="Label sequence format">
+                <option value="alphaQ">A?, B?, C?...</option>
+                <option value="numQ">1?, 2?, 3?...</option>
+                <option value="alpha">A, B, C...</option>
+                <option value="num">1, 2, 3...</option>
+              </select>
+              <button id="btnClearMarks" class="btn-text-danger" title="Clear all markings on this image" disabled>Clear</button>
+            </div>
+          </div>
+
+          <div id="marksList" class="marks-list">
+            <div class="marks-empty">
+              Click and drag on the photo to draw your first dimension line <strong>A?</strong>
+            </div>
+          </div>
+
+          <!-- Quick Message Copy Box -->
+          <div class="prompt-copy-box">
+            <div class="prompt-copy-header">
+              <span>Quick Message</span>
+              <button id="btnCopyPrompt" class="btn btn-xs btn-secondary" disabled>Copy Text</button>
+            </div>
+            <textarea id="promptPreview" rows="3" readonly placeholder="Draw lines to auto-generate a dimension request message..."></textarea>
+          </div>
+        </section>
+
+        <div class="divider-h"></div>
+
+        <!-- Photo Adjustments -->
+        <section class="panel-section">
+          <div class="panel-header">
+            <h3>Photo Adjustments</h3>
+            <button id="btnResetPhoto" class="btn-text-muted" disabled>Reset</button>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <span>Straighten</span>
+              <span id="valRotateFine" class="control-val">0°</span>
+            </div>
+            <input id="rangeRotateFine" type="range" min="-45" max="45" step="0.5" value="0" disabled />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <span>Brightness</span>
+              <span id="valBrightness" class="control-val">100%</span>
+            </div>
+            <input id="rangeBrightness" type="range" min="50" max="160" step="2" value="100" disabled />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label">
+              <span>Contrast</span>
+              <span id="valContrast" class="control-val">100%</span>
+            </div>
+            <input id="rangeContrast" type="range" min="60" max="160" step="2" value="100" disabled />
+          </div>
+
+          <div class="quick-photo-actions">
+            <button id="btnAutoEnhance" class="btn btn-secondary btn-sm btn-full" disabled title="Boost clarity & brightness for dark photos">Auto Enhance</button>
+            <button id="btnFlipV" class="btn btn-secondary btn-sm" disabled title="Flip Vertical">Flip V</button>
+          </div>
+        </section>
+
+        <div class="credit-footer">Developed By : <strong>Milan Pansuriya</strong></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Inline Label Edit Modal / Popover -->
+  <div id="inlineEditor" class="inline-editor hidden">
+    <input id="inlineLabelInput" type="text" maxlength="40" placeholder="Label (e.g. A?)" />
+    <input id="inlineNoteInput" type="text" maxlength="80" placeholder="Optional note (e.g. Width)" />
+    <div class="inline-editor-actions">
+      <button id="btnInlineSave" class="btn btn-primary btn-xs">Save</button>
+      <button id="btnInlineDelete" class="btn btn-danger btn-xs">Delete</button>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcutsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Keyboard Shortcuts</h3>
+        <button id="btnCloseShortcuts" class="btn btn-icon">✕</button>
+      </div>
+      <div class="shortcut-grid">
+        <div><kbd>D</kbd> Dimension Line tool</div>
+        <div><kbd>U</kbd> Curved Dimension tool</div>
+        <div><kbd>S</kbd> Multi-Point Spline tool</div>
+        <div><kbd>L</kbd> Reference Line tool</div>
+        <div><kbd>A</kbd> Pointer Arrow tool</div>
+        <div><kbd>R</kbd> Highlight Box tool</div>
+        <div><kbd>T</kbd> Text Box tool</div>
+        <div><kbd>V</kbd> Select / Edit handles</div>
+        <div><kbd>C</kbd> Crop image</div>
+        <div><kbd>Shift</kbd> (drag) Snap 0° / 45° / 90°</div>
+        <div><kbd>Space</kbd> (drag) Pan canvas</div>
+        <div><kbd>[</kbd> / <kbd>]</kbd> Rotate -90° / +90°</div>
+        <div><kbd>Del</kbd> Delete selected mark</div>
+        <div><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> Undo / Redo</div>
+        <div><kbd>Ctrl+V</kbd> Paste image from clipboard</div>
+        <div><kbd>Ctrl+Shift+C</kbd> Copy marked image</div>
+        <div><kbd>Ctrl+S</kbd> Export marked PNG</div>
+        <div><kbd>0</kbd> Fit image to screen</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsaved Work / Refresh Confirmation Modal -->
+  <div id="refreshModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="refreshModalTitle">Export Before Refreshing?</h3>
+        <button id="btnCloseRefreshModal" class="btn btn-icon">✕</button>
+      </div>
+      <p id="refreshModalMsg" class="modal-desc">
+        You have unsaved marked work that will be lost if you refresh the page.
+      </p>
+      <div class="modal-actions-col">
+        <button id="btnRefreshExportPng" class="btn btn-primary btn-full-row">Export PNG &amp; Refresh</button>
+        <button id="btnRefreshExportJpg" class="btn btn-secondary btn-full-row">Export JPG &amp; Refresh</button>
+        <div class="modal-actions-row">
+          <button id="btnRefreshDiscard" class="btn btn-danger btn-full">Refresh Without Exporting</button>
+          <button id="btnRefreshCancel" class="btn btn-secondary btn-full">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Projects Modal -->
+  <div id="recentModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Recent Projects</h3>
+          <span class="modal-subtitle">Saved locally in this browser (latest 20 works)</span>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnClearRecent" class="btn-text-danger">Clear All</button>
+          <button id="btnCloseRecentModal" class="btn btn-icon">✕</button>
+        </div>
+      </div>
+      <div id="recentList" class="recent-list">
+        <div class="recent-empty">No recent works saved yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/imageOps.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/recentStore.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
