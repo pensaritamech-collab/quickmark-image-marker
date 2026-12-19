@@ -181,52 +181,62 @@
           </div>
         </div>
 
-        <!-- Quick Style Floating Strip -->
+        <!-- Quick Style Floating Panel (vertical near left rail, movable & resizable) -->
         <div id="styleStrip" class="floating-strip hidden">
-          <div class="color-swatches" role="group" aria-label="Marking color">
-            <button class="swatch active" data-color="#facc15" style="background:#facc15" title="Safety Yellow"></button>
-            <button class="swatch" data-color="#ef4444" style="background:#ef4444" title="Bright Red"></button>
-            <button class="swatch" data-color="#22d3ee" style="background:#22d3ee" title="Cyan"></button>
-            <button class="swatch" data-color="#4ade80" style="background:#4ade80" title="Neon Green"></button>
-            <button class="swatch" data-color="#fb923c" style="background:#fb923c" title="Orange"></button>
-            <button class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+          <div id="styleStripHandle" class="strip-drag-handle" title="Drag to move • Double-click to reset position & size">
+            <span class="strip-grip">⋮⋮</span>
+            <span class="strip-handle-title">Style</span>
+            <button id="btnResetStylePanel" class="strip-reset-btn" type="button" title="Reset panel position & size">↺</button>
           </div>
-          <div class="divider-v"></div>
-          <div class="strip-group" title="Label badge size">
-            <span class="strip-label">Label</span>
-            <div class="segmented">
-              <button class="seg-btn" data-labelsize="xs">XS</button>
-              <button class="seg-btn" data-labelsize="sm">S</button>
-              <button class="seg-btn active" data-labelsize="md">M</button>
-              <button class="seg-btn" data-labelsize="lg">L</button>
+          <div class="strip-body">
+            <div class="color-swatches" role="group" aria-label="Marking color">
+              <button class="swatch active" data-color="#facc15" style="background:#facc15" title="Safety Yellow"></button>
+              <button class="swatch" data-color="#ef4444" style="background:#ef4444" title="Bright Red"></button>
+              <button class="swatch" data-color="#22d3ee" style="background:#22d3ee" title="Cyan"></button>
+              <button class="swatch" data-color="#4ade80" style="background:#4ade80" title="Neon Green"></button>
+              <button class="swatch" data-color="#fb923c" style="background:#fb923c" title="Orange"></button>
+              <button class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
             </div>
-          </div>
-          <div class="strip-group" title="Line thickness">
-            <span class="strip-label">Line</span>
-            <div class="segmented">
-              <button class="seg-btn" data-thickness="xs">XS</button>
-              <button class="seg-btn" data-thickness="sm">S</button>
-              <button class="seg-btn active" data-thickness="md">M</button>
-              <button class="seg-btn" data-thickness="lg">L</button>
+            <div class="strip-group" title="Label badge size">
+              <span class="strip-label">Label</span>
+              <div class="segmented">
+                <button class="seg-btn" data-labelsize="xs">XS</button>
+                <button class="seg-btn" data-labelsize="sm">S</button>
+                <button class="seg-btn active" data-labelsize="md">M</button>
+                <button class="seg-btn" data-labelsize="lg">L</button>
+              </div>
             </div>
-          </div>
-          <div class="strip-group" title="Line pattern (solid, dashed, dotted)">
-            <span class="strip-label">Type</span>
-            <div class="segmented">
-              <button class="seg-btn active" data-linestyle="solid" title="Solid Line">—</button>
-              <button class="seg-btn" data-linestyle="dashed" title="Dashed Reference Line">--</button>
-              <button class="seg-btn" data-linestyle="dotted" title="Dotted Line">···</button>
+            <div class="strip-group" title="Line thickness">
+              <span class="strip-label">Line</span>
+              <div class="segmented">
+                <button class="seg-btn" data-thickness="xs">XS</button>
+                <button class="seg-btn" data-thickness="sm">S</button>
+                <button class="seg-btn active" data-thickness="md">M</button>
+                <button class="seg-btn" data-thickness="lg">L</button>
+              </div>
             </div>
+            <div class="strip-group" title="Line pattern (solid, dashed, dotted)">
+              <span class="strip-label">Type</span>
+              <div class="segmented">
+                <button class="seg-btn active" data-linestyle="solid" title="Solid Line">—</button>
+                <button class="seg-btn" data-linestyle="dashed" title="Dashed Reference Line">--</button>
+                <button class="seg-btn" data-linestyle="dotted" title="Dotted Line">···</button>
+              </div>
+            </div>
+            <div class="strip-group" title="Dimension endpoint style">
+              <span class="strip-label">Ends</span>
+              <div class="segmented">
+                <button class="seg-btn active" data-endstyle="arrow" title="Double Arrow">↔</button>
+                <button class="seg-btn" data-endstyle="tick" title="Architectural T-Ticks">⊢⊣</button>
+                <button class="seg-btn" data-endstyle="dot" title="Endpoint Dots">•—•</button>
+              </div>
+            </div>
+            <label class="toggle-inline strip-snap" title="Automatically snap lines near 0° / 90° (or hold Shift)">
+              <input type="checkbox" id="chkAutoSnap" />
+              <span>Snap 90°</span>
+            </label>
           </div>
-          <div class="segmented" title="Dimension endpoint style">
-            <button class="seg-btn active" data-endstyle="arrow" title="Double Arrow">↔</button>
-            <button class="seg-btn" data-endstyle="tick" title="Architectural T-Ticks">⊢⊣</button>
-            <button class="seg-btn" data-endstyle="dot" title="Endpoint Dots">•—•</button>
-          </div>
-          <label class="toggle-inline" title="Automatically snap lines near 0° / 90° (or hold Shift)">
-            <input type="checkbox" id="chkAutoSnap" />
-            <span>Snap 90°</span>
-          </label>
+          <div id="styleStripResize" class="strip-resize-handle" title="Drag to resize panel"></div>
         </div>
 
         <!-- Canvas Container -->
