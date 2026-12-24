@@ -240,15 +240,24 @@
 
   function drawBadge(ctx, cx, cy, text, note, color, scale, isSelected) {
     if (!text) return null;
-    const display = note ? `${text} (${note})` : text;
+    const display = note
+      ? (/\r?\n/.test(note) ? `${text}\n(${note})` : `${text} (${note})`)
+      : text;
+    const lines = String(display).split(/\r?\n/);
     const fontSize = Math.round(16 * scale);
+    const lineHeight = Math.round(fontSize * 1.25);
     ctx.save();
     ctx.font = `700 ${fontSize}px Segoe UI, -apple-system, sans-serif`;
-    const metrics = ctx.measureText(display);
+    let maxW = 0;
+    for (const ln of lines) {
+      const w = ctx.measureText(ln || ' ').width;
+      if (w > maxW) maxW = w;
+    }
     const padX = Math.round(9 * scale);
     const padY = Math.round(5 * scale);
-    const boxW = metrics.width + padX * 2;
-    const boxH = fontSize + padY * 2;
+    const boxW = maxW + padX * 2;
+    const totalTextH = lines.length * lineHeight - (lineHeight - fontSize);
+    const boxH = totalTextH + padY * 2;
     const rx = cx - boxW / 2;
     const ry = cy - boxH / 2;
     const radius = Math.round(6 * scale);
@@ -269,11 +278,14 @@
     ctx.strokeStyle = isSelected ? '#60a5fa' : color;
     ctx.stroke();
 
-    // Label text
+    // Label text (single or multi-line)
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(display, cx, cy + 0.5 * scale);
+    const startY = ry + padY + fontSize / 2 + 0.5 * scale;
+    lines.forEach((ln, i) => {
+      ctx.fillText(ln, cx, startY + i * lineHeight);
+    });
     ctx.restore();
 
     return { x: rx, y: ry, w: boxW, h: boxH };
