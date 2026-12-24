@@ -241,7 +241,7 @@
   function drawBadge(ctx, cx, cy, text, note, color, scale, isSelected) {
     if (!text) return null;
     const display = note
-      ? (/\r?\n/.test(note) ? `${text}\n(${note})` : `${text} (${note})`)
+      ? (/\r?\n/.test(note) ? `${text}\n${note}` : `${text} (${note})`)
       : text;
     const lines = String(display).split(/\r?\n/);
     const fontSize = Math.round(16 * scale);
