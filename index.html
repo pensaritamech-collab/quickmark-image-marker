@@ -367,10 +367,11 @@
     </div>
   </div>
 
-  <!-- Inline Label Edit Modal / Popover -->
+  <!-- Inline Note Edit Modal / Popover -->
   <div id="inlineEditor" class="inline-editor hidden">
-    <textarea id="inlineLabelInput" rows="2" maxlength="120" placeholder="Label (e.g. A?) — Enter for new line"></textarea>
-    <textarea id="inlineNoteInput" rows="2" maxlength="160" placeholder="Optional note — Enter for new line"></textarea>
+    <div id="inlineLabelBadge" class="inline-label-badge hidden">A?</div>
+    <input id="inlineLabelInput" type="text" maxlength="40" placeholder="Optional label (e.g. Ref)" />
+    <textarea id="inlineNoteInput" rows="3" maxlength="240" placeholder="Add note — press Enter for new line"></textarea>
     <div class="inline-editor-actions">
       <button id="btnInlineSave" class="btn btn-primary btn-xs" title="Save (Ctrl+Enter)">Save</button>
       <button id="btnInlineDelete" class="btn btn-danger btn-xs">Delete</button>
