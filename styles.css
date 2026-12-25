@@ -682,6 +682,121 @@ html, body {
   width: 100%;
   height: 100%;
   cursor: crosshair;
+  position: relative;
+  z-index: 2;
+}
+
+/* Seasonal Winter Village Background & Smooth Snowfall (toggled via body.theme-festive) */
+body.theme-festive .viewport-area {
+  background-color: #f6f7f5;
+  background-image:
+    radial-gradient(circle at 62% 38%, rgba(254, 243, 199, 0.25), transparent 48%),
+    radial-gradient(circle at 18% 18%, rgba(219, 234, 254, 0.24), transparent 44%);
+  background-size: 100% 100%, 100% 100%;
+}
+
+body.theme-festive .app-shell {
+  background: #f3f4f2;
+}
+
+body.theme-festive .empty-state {
+  align-items: flex-start;
+  padding-top: clamp(44px, 11vh, 92px);
+}
+
+body.theme-festive .empty-card {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 20px 50px rgba(30, 41, 59, 0.08), 0 4px 12px rgba(30, 41, 59, 0.04);
+}
+
+.festive-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f8f9f7 0%, #f5f6f3 56%, #f0f2ef 100%);
+}
+
+.festive-bg-img {
+  position: absolute;
+  left: -1%;
+  right: -1%;
+  bottom: -14px;
+  width: 102%;
+  height: auto;
+  min-height: 62%;
+  max-height: 98%;
+  object-fit: cover;
+  object-position: center bottom;
+  opacity: 0.94;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 12%, #000 28%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 12%, #000 28%, #000 100%);
+}
+
+.snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.festive-corner {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.festive-greeting {
+  pointer-events: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+.festive-toggle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.festive-toggle.active {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0284c7;
+}
+
+.festive-toggle:hover {
+  background: #ffffff;
 }
 
 .textbox-overlay {
